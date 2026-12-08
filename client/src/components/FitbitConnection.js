@@ -67,11 +67,25 @@ export default function FitbitConnection() {
     const [loading, setLoading] = useState(true);
     const [connectionStatus, setConnectionStatus] = useState(false);
     const [buttonLoading, setButtonLoading] = useState(false);
+    // Google consent URL (built on the server from GOOGLE_CLIENT_ID etc.)
+    const [authUrl, setAuthUrl] = useState('');
 
     useEffect(() => {
         checkTokenStatus();
+        getAuthUrl();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    const getAuthUrl = async () => {
+        try {
+            const response = await axios.get('/api/getAuthUrl', { headers });
+            if (response.data.status === 'success') {
+                setAuthUrl(response.data.data.url);
+            }
+        } catch (err) {
+            console.log(err.message);
+        }
+    };
 
     const checkTokenStatus = async () => {
         setLoading(true);
@@ -166,13 +180,16 @@ export default function FitbitConnection() {
             <div className={classes.wrapper}>
                 <span style={{ display: connectionStatus ? 'none' : '' }}>
                     <OauthPopup
-                        url="https://www.fitbit.com/oauth2/authorize?response_type=code&client_id=22B9NQ&redirect_uri=https%3A%2F%2Fezfit.keith-tachibana.com%2Fuser%2Fconnecttracker&scope=activity%20heartrate%20location%20nutrition%20profile%20settings%20sleep%20social%20weight&expires_in=604800" //www.ezfit.rocks/api/checkOAuthTokenStatus
+                        url={authUrl}
+                        title="Connect Fitbit"
+                        width={500}
+                        height={650}
                         onCode={syncConnection}
                     >
                         <Button
                             variant="contained"
                             color="primary"
-                            disabled={loading || buttonLoading}
+                            disabled={loading || buttonLoading || !authUrl}
                             fullWidth
                         >
                             {connectionStatus ? 'Disconnect' : 'Connect'}

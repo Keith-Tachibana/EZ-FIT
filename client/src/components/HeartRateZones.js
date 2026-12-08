@@ -32,13 +32,13 @@ export default function HeartRateZones(props) {
                         <YAxis label={{ value: 'Minutes', angle: -90, position: 'insideLeft' }} />
                         <Tooltip position={{ y: 10 }} formatter={(value, name, props) => ([`${value} min`, name])} />
                         <Legend />
-                        <Area connectNulls={true} dataKey='value.heartRateZones[0].minutes' name='Out of Range' stackId='1' stroke='#fecc5c' fill='#fecc5c' />
-                        <Area connectNulls={true} dataKey='value.heartRateZones[1].minutes' name='Fat Burn' stackId='1' stroke='#fd8d3c' fill='#fd8d3c' />
-                        <Area connectNulls={true} dataKey='value.heartRateZones[2].minutes' name='Cardio' stackId='1' stroke='#f03b20' fill='#f03b20' />
+                        <Area connectNulls={true} dataKey='value.heartRateZones[0].minutes' name='Light' stackId='1' stroke='#fecc5c' fill='#fecc5c' />
+                        <Area connectNulls={true} dataKey='value.heartRateZones[1].minutes' name='Moderate' stackId='1' stroke='#fd8d3c' fill='#fd8d3c' />
+                        <Area connectNulls={true} dataKey='value.heartRateZones[2].minutes' name='Vigorous' stackId='1' stroke='#f03b20' fill='#f03b20' />
                         <Area connectNulls={true} dataKey='value.heartRateZones[3].minutes' name='Peak' stackId='1' stroke='#bd0026' fill='#bd0026' />
                     </AreaChart>
                 </ResponsiveContainer>
             </React.Fragment>
         );
     }
-}
+}

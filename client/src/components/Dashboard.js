@@ -25,6 +25,7 @@ import PasswordForm from './PasswordForm';
 import PersonalInfoForm from './PersonalInfoForm';
 import FitbitConnection from './FitbitConnection';
 import BodyStatusForm from './BodyStatusForm';
+import GoalsForm from './GoalsForm';
 import Copyright from './Copyright';
 
 const drawerWidth = 240;
@@ -287,6 +288,7 @@ export default function Dashboard(props) {
                         path="/user/updatebodystatus"
                         component={BodyStatusForm}
                     />
+                    <Route path="/user/updategoals" component={GoalsForm} />
                     <Route path="/user/updatepersonalinfo">
                         <Container
                             maxWidth="lg"

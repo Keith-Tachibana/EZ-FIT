@@ -72,6 +72,23 @@ var bodyStatusSchema = new Schema({
         default: 'normal',
     },
 });
+// Activity and weight goals. The Google Health API has no goals endpoints, so
+// EZ-FIT keeps them itself. Distance is in miles, weights in pounds.
+var goalsSchema = new Schema(
+    {
+        steps: { type: Number, min: 0, default: 10000 },
+        distance: { type: Number, min: 0, default: 5 },
+        floors: { type: Number, min: 0, default: 10 },
+        activeMinutes: { type: Number, min: 0, default: 30 },
+        caloriesOut: { type: Number, min: 0, default: 2500 },
+        weight: {
+            goalType: { type: String, trim: true, default: '' }, // LOSE | GAIN | MAINTAIN
+            startWeight: { type: Number, min: 0, default: 0 },
+            weight: { type: Number, min: 0, default: 0 },
+        },
+    },
+    { _id: false }
+);
 var exerciseSchema = new Schema({});
 var workoutPlanSchema = new Schema({});
 
@@ -139,6 +156,10 @@ var userSchema = new Schema({
     },
     bodyStatus: {
         type: bodyStatusSchema,
+    },
+    goals: {
+        type: goalsSchema,
+        default: () => ({}),
     },
     weight: {
         type: [Number],

@@ -2,7 +2,9 @@ const workoutFile = require('../data/workouts');
 const userModel = require('../models/users');
 const shuffle = require('knuth-shuffle').knuthShuffle;
 const axios = require('axios');
-const fitbitApi = require('./fitbitApiIntegration');
+const healthData = require('./fitbitApiIntegration');
+const googleHealth = require('./googleHealth');
+const appConfig = require('../../../config/appConfig');
 const moment = require('moment');
 
 /* //Printing a nested object
@@ -18,209 +20,33 @@ function logRecursive(object) {
         }
     }
 } */
-async function getFat(req) {
-    try {
-        const userInfo = await userModel.findById(req.body.userId);
-        const accessToken = userInfo.authToken.access_token;
-        const userId = userInfo.authToken.user_id;
-        const tokenStatus = await fitbitApi.checkTokenStatus(userInfo);
-        if (tokenStatus === false) {
-            return res.json({
-                status: 'error',
-                message: "Couldn't refresh token",
-            });
-        }
-        try {
-            const resp = await axios.get(
-                `https://api.fitbit.com/1/user/${userId}/body/fat/date/today/1d.json`,
-                {
-                    headers: {
-                        Authorization: 'Bearer ' + accessToken,
-                        'Accept-Language': 'en_US',
-                    },
-                }
-            );
-            // const bmiData = resp.data;
-            const fatData = resp.data['body-fat'].map(obj => {
-                let rObj = {};
-                rObj.dateTime = obj.dateTime;
-                rObj.value = parseFloat(obj.value);
-                return rObj;
-            });
-            return {
-                status: 'success',
-                message: 'Successfully retrieved fat data',
-                data: { 'body-fat': fatData },
-            };
-        } catch (err) {
-            if (err.response) {
-                // The request was made and the server responded with a status code
-                // that falls out of the range of 2xx
-                console.log(err.response.data);
-                console.log(err.response.status);
-                console.log(err.response.headers);
-            } else if (err.request) {
-                // The request was made but no response was received
-                // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
-                // http.ClientRequest in node.js
-                console.log(err.request);
-            } else {
-                // Something happened in setting up the request that triggered an Error
-                console.log('Error', err.message);
-            }
-            console.log(err.config);
-            return {
-                status: 'error',
-                message: 'Error getting fat data',
-                data: null,
-            };
-        }
-    } catch (err) {
-        throw err;
+// Body fat %, age and BMI for the workout model, from the Google Health API.
+async function getModelInputs(req) {
+    const userInfo = await userModel.findById(req.body.userId);
+    const token = await googleHealth.getAccessToken(userInfo);
+    if (!token) {
+        throw new Error("Couldn't refresh Google Health token");
     }
-}
-async function getAge(req) {
-    try {
-        const userInfo = await userModel.findById(req.body.userId);
-        const accessToken = userInfo.authToken.access_token;
-        const userId = userInfo.authToken.user_id;
-        const tokenStatus = await fitbitApi.checkTokenStatus(userInfo);
-        if (tokenStatus === false) {
-            return res.json({
-                status: 'error',
-                message: "Couldn't refresh token",
-            });
-        }
-        try {
-            const resp = await axios.get(
-                `https://api.fitbit.com/1/user/${userId}/profile.json`,
-                {
-                    headers: {
-                        Authorization: 'Bearer ' + accessToken,
-                        'Accept-Language': 'en_US',
-                    },
-                }
-            );
-            // const bmiData = resp.data;
-            const ageData = resp.data['user']['age'];
-            return {
-                status: 'success',
-                message: 'Successfully retrieved age data',
-                data: { age: ageData },
-            };
-        } catch (err) {
-            if (err.response) {
-                // The request was made and the server responded with a status code
-                // that falls out of the range of 2xx
-                console.log(err.response.data);
-                console.log(err.response.status);
-                console.log(err.response.headers);
-            } else if (err.request) {
-                // The request was made but no response was received
-                // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
-                // http.ClientRequest in node.js
-                console.log(err.request);
-            } else {
-                // Something happened in setting up the request that triggered an Error
-                console.log('Error', err.message);
-            }
-            console.log(err.config);
-            return {
-                status: 'error',
-                message: 'Error getting Age data',
-                data: null,
-            };
-        }
-    } catch (err) {
-        throw err;
-    }
-}
-async function getBMI(req) {
-    try {
-        const userInfo = await userModel.findById(req.body.userId);
-        const accessToken = userInfo.authToken.access_token;
-        const userId = userInfo.authToken.user_id;
-        const tokenStatus = await fitbitApi.checkTokenStatus(userInfo);
-        if (tokenStatus === false) {
-            return res.json({
-                status: 'error',
-                message: "Couldn't refresh token",
-            });
-        }
-        try {
-            const resp = await axios.get(
-                `https://api.fitbit.com/1/user/${userId}/body/bmi/date/today/1d.json`,
-                {
-                    headers: {
-                        Authorization: 'Bearer ' + accessToken,
-                        'Accept-Language': 'en_US',
-                    },
-                }
-            );
-            // const bmiData = resp.data;
-            const bmiData = resp.data['body-bmi'].map(obj => {
-                let rObj = {};
-                rObj.dateTime = obj.dateTime;
-                rObj.value = parseFloat(obj.value);
-                return rObj;
-            });
-            console.log(bmiData);
-            return {
-                status: 'success',
-                message: 'Successfully retrieved weight data',
-                data: { 'body-bmi': bmiData },
-            };
-        } catch (err) {
-            if (err.response) {
-                // The request was made and the server responded with a status code
-                // that falls out of the range of 2xx
-                console.log(err.response.data);
-                console.log(err.response.status);
-                console.log(err.response.headers);
-            } else if (err.request) {
-                // The request was made but no response was received
-                // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
-                // http.ClientRequest in node.js
-                console.log(err.request);
-            } else {
-                // Something happened in setting up the request that triggered an Error
-                console.log('Error', err.message);
-            }
-            console.log(err.config);
-            return {
-                status: 'error',
-                message: 'Error getting BMI data',
-                data: null,
-            };
-        }
-    } catch (err) {
-        throw err;
-    }
+    const [fat, age, bmi] = await Promise.all([
+        healthData.getLatestBodyFat(token),
+        healthData.getAge(token),
+        healthData.getBMI(token),
+    ]);
+    return {
+        fat: fat ? fat.value : undefined,
+        age: age === null ? undefined : age,
+        bmi: bmi ? bmi.value : undefined,
+    };
 }
 
 async function getWorkoutClusterFromModel(req) {
-    //Fetch cluster from ezfit2
     //Get bmi, age and fat for prediction first
     try {
-        var bmi, age, fat;
-        const bmiResponse = await getBMI(req);
-        if (bmiResponse.status === 'success') {
-            bmi = bmiResponse.data['body-bmi'][0].value;
-        }
-        const ageResponse = await getAge(req);
-        if (ageResponse.status === 'success') {
-            age = ageResponse.data['age'];
-        }
-        const fatResponse = await getFat(req);
-        if (fatResponse.status === 'success') {
-            fat = fatResponse.data['body-fat'][0].value;
-        }
-        const resp = await axios.get(
-            `https://ezfit.keith-tachibana.com/model?fat=${fat}&age=${age}&bmi=${bmi}`,
-            {},
-            {}
-        );
-        if (resp.statusText === 'OK') {
+        const { bmi, age, fat } = await getModelInputs(req);
+        const resp = await axios.get(appConfig.modelUrl, {
+            params: { fat, age, bmi },
+        });
+        if (resp.status === 200) {
             console.log('Prediction from model:', resp.data.prediction);
             return resp.data.prediction;
         }

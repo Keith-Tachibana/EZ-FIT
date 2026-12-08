@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { PieChart, Pie, Label, ResponsiveContainer } from 'recharts';
 import CircularProgress from '@material-ui/core/CircularProgress';
+import Title from './Title';
 
 function CustomLabel({ viewBox, value1, value2, darkMode }) {
     const { cx, cy } = viewBox;
@@ -76,6 +77,8 @@ export default function BMI(props) {
 
     if (props.loading) {
         return (<CircularProgress style={{ alignSelf: 'center' }} />);
+    } else if (props.current === null || props.current === undefined) {
+        return <Title>Log your height and weight to see BMI</Title>;
     } else {
         return (
             <React.Fragment>
@@ -93,4 +96,4 @@ export default function BMI(props) {
             </React.Fragment>
         );
     }
-}
+}

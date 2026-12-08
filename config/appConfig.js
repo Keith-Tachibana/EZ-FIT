@@ -4,10 +4,20 @@ const port = process.env.PORT || 3003;
 const mongodbUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/ezfit';
 const saltRounds = process.env.SALT_ROUNDS || 12;
 const secretKey = process.env.SECRET_KEY || 'TEST_KEY';
-const clientID = process.env.FITBIT_CLIENT_ID || '22BC4H';
-const clientSecret =
-    process.env.FITBIT_CLIENT_SECRET || 'ENTER_CLIENT_KEY_HERE';
-const mailDomain = 'mail.ezfit.rocks';
+// Google OAuth client for the Google Health API (replaces the Fitbit client).
+const googleClientId =
+    process.env.GOOGLE_CLIENT_ID || 'ENTER_GOOGLE_CLIENT_ID_HERE';
+const googleClientSecret =
+    process.env.GOOGLE_CLIENT_SECRET || 'ENTER_GOOGLE_CLIENT_SECRET_HERE';
+// Must exactly match an "Authorized redirect URI" on the OAuth client.
+const googleRedirectUri =
+    process.env.GOOGLE_REDIRECT_URI ||
+    'https://ezfit.keith-tachibana.com/user/connecttracker';
+const googleHealthApiBase =
+    process.env.GOOGLE_HEALTH_API_BASE || 'https://health.googleapis.com/v4';
+const modelUrl =
+    process.env.MODEL_URL || 'https://ezfit.keith-tachibana.com/model';
+const mailDomain = process.env.MAIL_DOMAIN || 'ezfit.keith-tachibana.com';
 const mailgunApiKey = process.env.MAILGUN_API_KEY || 'ENTER_MAILGUN_KEY_HERE';
 
 module.exports = {
@@ -15,8 +25,11 @@ module.exports = {
     mongodbUri,
     saltRounds,
     secretKey,
-    clientID,
-    clientSecret,
+    googleClientId,
+    googleClientSecret,
+    googleRedirectUri,
+    googleHealthApiBase,
+    modelUrl,
     mailDomain,
     mailgunApiKey,
 };

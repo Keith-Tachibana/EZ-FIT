@@ -179,21 +179,21 @@ export default function DashboardContent(props) {
                         max: 0,
                         min: 0,
                         minutes: 0,
-                        name: 'Out of Range',
+                        name: 'Light',
                     },
                     {
                         caloriesOut: 0,
                         max: 0,
                         min: 0,
                         minutes: 0,
-                        name: 'Fat Burn',
+                        name: 'Moderate',
                     },
                     {
                         caloriesOut: 0,
                         max: 0,
                         min: 0,
                         minutes: 0,
-                        name: 'Cardio',
+                        name: 'Vigorous',
                     },
                     {
                         caloriesOut: 0,
@@ -505,7 +505,12 @@ export default function DashboardContent(props) {
             const res = await axios.get('/api/getbmidata', { headers });
             if (res.data.status === 'success') {
                 const bmiData = res.data.data;
-                setCurrentBMI(bmiData['body-bmi'][0].value);
+                // Empty when no height or weight has been logged yet
+                setCurrentBMI(
+                    bmiData['body-bmi'].length
+                        ? bmiData['body-bmi'][0].value
+                        : null
+                );
             } else {
                 setSyncError(true);
             }

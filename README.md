@@ -48,3 +48,17 @@ Try the application live at [our website](https://ezfit.rocks/)
 | MongoDB       |    4 or higher   |
 | Node.js       |   10 or higher   |
 | NPM           |    6 or higher   |
+#### Google Health API setup
+The Fitbit Web API was turned off on November 2, 2026, so EZ-FIT reads Fitbit data through the [Google Health API](https://developers.google.com/health).
+1. In Google Cloud, create a project, enable the **Google Health API**, and create an OAuth client of type **Web application**.
+2. Add your redirect URI(s) to the client, e.g. `https://ezfit.keith-tachibana.com/user/connecttracker` and `http://localhost:3000/user/connecttracker`.
+3. On the consent screen, add these scopes (and your Google account as a test user while the app is in Testing):
+   `googlehealth.activity_and_fitness.readonly`, `googlehealth.health_metrics_and_measurements.readonly`, `googlehealth.profile.readonly`, `googlehealth.settings.readonly`
+4. Set these in `.env` (or the server environment):
+```
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+GOOGLE_REDIRECT_URI=http://localhost:3000/user/connecttracker
+MODEL_URL=https://ezfit.keith-tachibana.com/model
+```
+Goals (steps, distance, floors, active minutes, calories, weight) are stored in MongoDB and set on the **Goals** page, since the Google Health API has no goals endpoints.

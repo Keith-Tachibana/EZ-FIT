@@ -1,5 +1,7 @@
 const userModel = require('../models/users');
 const moment = require('moment');
+const googleHealth = require('./googleHealth');
+const healthData = require('./fitbitApiIntegration');
 
 async function getNameById(req, res, next) {
     await userModel.findById(req.body.userId, (err, userInfo) => {
@@ -158,10 +160,112 @@ async function updateBodyStatus(req, res, next) {
     }
 }
 
+// Activity and weight goals (kept in MongoDB; Google Health has no goals API).
+async function getGoals(req, res, next) {
+    try {
+        const userInfo = await userModel.findById(req.body.userId);
+        if (!userInfo) {
+            return res.json({
+                status: 'error',
+                message: 'User not found',
+                data: null,
+            });
+        }
+        res.json({
+            status: 'success',
+            message: 'Goals found',
+            data: healthData.getGoals(userInfo),
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+async function updateGoals(req, res, next) {
+    try {
+        const userInfo = await userModel.findById(req.body.userId);
+        if (!userInfo) {
+            return res.json({
+                status: 'error',
+                message: 'User not found',
+                data: null,
+            });
+        }
+        const toNumber = value =>
+            value === undefined || value === null || value === ''
+                ? null
+                : Number(value);
+        const targetWeight = toNumber(req.body.weightGoal) || 0;
+        let startWeight = toNumber(req.body.startWeight) || 0;
+
+        // No start weight given: use the latest weigh-in, if connected.
+        if (targetWeight && !startWeight) {
+            const token = await googleHealth.getAccessToken(userInfo);
+            if (token) {
+                try {
+                    const latest = await healthData.getLatestWeight(token);
+                    if (latest) startWeight = latest.pounds;
+                } catch (err) {
+                    googleHealth.logAxiosError('Could not read weight', err);
+                }
+            }
+            if (!startWeight) {
+                return res.status(422).json({
+                    status: 'error',
+                    errors: [
+                        {
+                            param: 'startWeight',
+                            msg:
+                                'No weigh-in found. Enter a start weight.',
+                        },
+                    ],
+                });
+            }
+        }
+
+        let goalType = '';
+        if (targetWeight) {
+            if (targetWeight < startWeight) goalType = 'LOSE';
+            else if (targetWeight > startWeight) goalType = 'GAIN';
+            else goalType = 'MAINTAIN';
+        }
+
+        await userModel.updateOne(
+            { _id: req.body.userId },
+            {
+                $set: {
+                    goals: {
+                        steps: toNumber(req.body.steps),
+                        distance: toNumber(req.body.distance),
+                        floors: toNumber(req.body.floors),
+                        activeMinutes: toNumber(req.body.activeMinutes),
+                        caloriesOut: toNumber(req.body.caloriesOut),
+                        weight: {
+                            goalType,
+                            startWeight: targetWeight ? startWeight : 0,
+                            weight: targetWeight,
+                        },
+                    },
+                },
+            },
+            { runValidators: true }
+        );
+        res.json({
+            status: 'success',
+            message: 'Successfully updated goals',
+            data: null,
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
 module.exports = {
     getNameById,
     getPersonalInfo,
     updatePersonalInfo,
     getBodyStatus,
     updateBodyStatus,
+    getGoals,
+    updateGoals,
 };

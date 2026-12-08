@@ -59,12 +59,39 @@ router.post(
     }
 );
 
-/* Fitbit authorization with OAuth 2.0 routes*/
+router.get('/getgoals', dashboardController.getGoals);
+router.post(
+    '/updategoals',
+    [
+        check(['steps', 'floors', 'activeMinutes', 'caloriesOut'])
+            .isInt({ min: 0, max: 100000 })
+            .withMessage('Enter a whole number of 0 or more.'),
+        check('distance')
+            .isFloat({ min: 0, max: 1000 })
+            .withMessage('Enter a distance of 0 or more.'),
+        check(['weightGoal', 'startWeight'])
+            .optional({ checkFalsy: true })
+            .isFloat({ min: 1, max: 1500 })
+            .withMessage('Enter a weight in pounds.'),
+    ],
+    (req, res, next) => {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res
+                .status(422)
+                .json({ status: 'error', errors: errors.array() });
+        }
+        dashboardController.updateGoals(req, res, next);
+    }
+);
+
+/* Fitbit data via Google OAuth 2.0 and the Google Health API */
+router.get('/getAuthUrl', authController.getAuthUrl);
 router.get('/checkOAuthTokenStatus', authController.checkOAuthTokenStatus);
 router.post('/obtainToken', authController.obtainToken);
 router.post('/revokeToken', authController.revokeToken);
 
-/* Fitbit API integration routes */
+/* Dashboard data routes (Google Health API) */
 router.get('/getcaloriesburned', fitbitApiController.getCaloriesBurned);
 router.get('/getactivitysummary', fitbitApiController.getActivitySummary);
 router.get('/getheartrate', fitbitApiController.getHeartRate);
