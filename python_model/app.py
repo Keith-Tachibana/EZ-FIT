@@ -14,9 +14,9 @@ model = load('lib/models/model.joblib')
 
 # argument parsing
 parser = reqparse.RequestParser()
-parser.add_argument('fat', required=True, type=float)
-parser.add_argument('age', required=True, type=int)
-parser.add_argument('bmi', required=True, type=float)
+parser.add_argument('fat', required=True, type=float, location='args')
+parser.add_argument('age', required=True, type=int, location='args')
+parser.add_argument('bmi', required=True, type=float, location='args')
 
 class PredictWorkout(Resource):
     def get(self):
