@@ -155,6 +155,9 @@ export default function SignUp() {
               message: null,
             },
           };
+          if (!(errs instanceof Array)) {
+            setError(`Sign-up failed (server error ${err.response.status}). Check the server window for details.`);
+          }
           if (errs instanceof Array) {
             let error;
             for (error of errs) {
@@ -172,6 +175,7 @@ export default function SignUp() {
           // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
           // http.ClientRequest in node.js
           console.log(err.request);
+          setError("Couldn't reach the EZ-FIT server. Is it running on port 3003?");
         } else {
           // Something happened in setting up the request that triggered an Error
           console.log('Error', err.message);
@@ -321,4 +325,4 @@ export default function SignUp() {
       </Box>
     </Container>
   );
-}
+}

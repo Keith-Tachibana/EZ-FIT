@@ -79,8 +79,9 @@ app.use((err, req, res, next) => {
 
     if (err.status === 404) {
         res.status(404).json({ message: 'Not found' });
-    } else if (err.name === 'MongoError' && err.code === 11000) {
-        //pass
+    } else if (err.code === 11000) {
+        // Duplicate key (e.g. an email that's already registered)
+        res.status(409).json({ message: 'Already exists' });
     } else {
         res.status(500).json({ message: 'Something broke!' });
     }

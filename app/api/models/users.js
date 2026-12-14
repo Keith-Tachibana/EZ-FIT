@@ -173,18 +173,10 @@ var userSchema = new Schema({
     },
 });
 
-userSchema.pre('save', async function(next) {
-    var user = this;
-    if (!user.isModified('password')) {
-        return next();
-    }
-    try {
-        console.log('entering update password');
-        this.password = await bcrypt.hash(this.password, saltRounds);
-        next();
-    } catch (err) {
-        next(err);
-    }
+// Mongoose 9: pre hooks no longer get next(); throw to reject the save.
+userSchema.pre('save', async function() {
+    if (!this.isModified('password')) return;
+    this.password = await bcrypt.hash(this.password, saltRounds);
 });
 
 module.exports = mongoose.model('Users', userSchema);

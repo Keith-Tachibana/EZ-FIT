@@ -4,62 +4,60 @@ const googleHealth = require('./googleHealth');
 const healthData = require('./fitbitApiIntegration');
 
 async function getNameById(req, res, next) {
-    await userModel.findById(req.body.userId, (err, userInfo) => {
-        if (err) {
-            next(err);
+    try {
+        const userInfo = await userModel.findById(req.body.userId);
+        if (userInfo) {
+            res.json({
+                status: 'success',
+                message: 'User found',
+                data: {
+                    firstName: userInfo.contact.firstName,
+                    lastName: userInfo.contact.lastName,
+                },
+            });
         } else {
-            if (userInfo) {
-                res.json({
-                    status: 'success',
-                    message: 'User found',
-                    data: {
-                        firstName: userInfo.contact.firstName,
-                        lastName: userInfo.contact.lastName,
-                    },
-                });
-            } else {
-                res.json({
-                    status: 'error',
-                    message: 'User not found',
-                    data: null,
-                })
-            }
-
+            res.json({
+                status: 'error',
+                message: 'User not found',
+                data: null,
+            })
         }
-    });
+
+    } catch (err) {
+        next(err);
+    }
 }
 
 async function getPersonalInfo(req, res, next) {
-    await userModel.findById(req.body.userId, (err, userInfo) => {
-        if (err) {
-            next(err);
+    try {
+        const userInfo = await userModel.findById(req.body.userId);
+        if (userInfo) {
+            res.json({
+                status: 'success',
+                message: 'User found',
+                data: {
+                    firstName: userInfo.contact.firstName,
+                    lastName: userInfo.contact.lastName,
+                    email: userInfo.email,
+                    phone: userInfo.contact.phone,
+                    street: userInfo.contact.address.street,
+                    city: userInfo.contact.address.city,
+                    state: userInfo.contact.address.state,
+                    postal: userInfo.contact.address.postal,
+                    country: userInfo.contact.address.country,
+                    additionalInfo: userInfo.contact.additionalInfo,
+                },
+            });
         } else {
-            if (userInfo) {
-                res.json({
-                    status: 'success',
-                    message: 'User found',
-                    data: {
-                        firstName: userInfo.contact.firstName,
-                        lastName: userInfo.contact.lastName,
-                        email: userInfo.email,
-                        phone: userInfo.contact.phone,
-                        street: userInfo.contact.address.street,
-                        city: userInfo.contact.address.city,
-                        state: userInfo.contact.address.state,
-                        postal: userInfo.contact.address.postal,
-                        country: userInfo.contact.address.country,
-                        additionalInfo: userInfo.contact.additionalInfo,
-                    },
-                });
-            } else {
-                res.json({
-                    status: 'error',
-                    message: 'User not found',
-                    data: null,
-                })
-            }
+            res.json({
+                status: 'error',
+                message: 'User not found',
+                data: null,
+            })
         }
-    });
+    } catch (err) {
+        next(err);
+    }
 }
 
 async function updatePersonalInfo(req, res, next) {

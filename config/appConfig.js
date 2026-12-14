@@ -2,7 +2,9 @@ const dotenv = require('dotenv');
 dotenv.config();
 const port = process.env.PORT || 3003;
 const mongodbUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/ezfit';
-const saltRounds = process.env.SALT_ROUNDS || 12;
+// .env values are strings; bcrypt needs a number here, or it treats "12"
+// as a (malformed) salt and throws "Invalid salt".
+const saltRounds = parseInt(process.env.SALT_ROUNDS, 10) || 12;
 const secretKey = process.env.SECRET_KEY || 'TEST_KEY';
 // Google OAuth client for the Google Health API (replaces the Fitbit client).
 const googleClientId =

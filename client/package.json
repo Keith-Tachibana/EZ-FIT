@@ -24,8 +24,8 @@
         "typescript": "^4.3.2"
     },
     "scripts": {
-        "start": "react-scripts start",
-        "build": "react-scripts build",
+        "start": "react-scripts --openssl-legacy-provider start",
+        "build": "react-scripts --openssl-legacy-provider build",
         "test": "react-scripts test",
         "eject": "react-scripts eject"
     },
@@ -44,5 +44,10 @@
             "last 1 safari version"
         ]
     },
-    "proxy": "http://localhost:3003/"
+    "proxy": "http://localhost:3003/",
+    "allowScripts": {
+        "core-js-pure@3.12.1": true,
+        "ejs@2.7.4": true,
+        "core-js@2.6.12": true
+    }
 }

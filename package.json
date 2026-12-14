@@ -15,7 +15,7 @@
     "url": "git+https://github.com/Keith-Tachibana/EZ-FIT.git"
   },
   "keywords": [
-    "PHR"
+    "EZ-FIT"
   ],
   "author": "Harry Pham, Ashwin Balachandran, Keith Tachibana",
   "license": "Apache-2.0",
@@ -24,33 +24,27 @@
   },
   "homepage": "https://github.com/Keith-Tachibana/EZ-FIT#readme",
   "dependencies": {
-    "@babel/core": "^7.14.3",
-    "@material-ui/core": "^4.11.4",
-    "@material-ui/icons": "^4.11.2",
-    "axios": "^0.21.1",
-    "bcrypt": "^5.0.1",
-    "body-parser": "^1.19.0",
-    "create-react-app": "^4.0.3",
-    "csv": "^5.5.0",
-    "dotenv": "^10.0.0",
-    "express": "^4.17.1",
+    "axios": "^1.22.0",
+    "bcrypt": "^6.0.0",
+    "body-parser": "^1.20.9",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
     "express-naked-redirect": "^0.1.9",
     "express-sslify": "^1.2.0",
-    "express-validator": "^6.11.1",
-    "jsonwebtoken": "^8.5.1",
+    "express-validator": "^6.15.0",
+    "jsonwebtoken": "^9.0.3",
     "knuth-shuffle": "^1.0.8",
-    "mailgun-js": "^0.22.0",
-    "moment": "^2.29.1",
-    "mongoose": "^5.12.11",
-    "morgan": "^1.10.0",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2",
-    "react-router-dom": "^5.2.0",
-    "react-scripts": "^4.0.3",
-    "serve-favicon": "^2.5.0",
-    "typescript": "^4.3.2"
+    "mailgun.js": "^14.1.2",
+    "moment": "^2.31.0",
+    "mongoose": "^9.13.4",
+    "morgan": "^1.12.1",
+    "serve-favicon": "^2.5.1",
+    "validator": "^13.15.35"
   },
   "engines": {
-    "node": "14.x"
+    "node": ">=20.19.0"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true
   }
 }

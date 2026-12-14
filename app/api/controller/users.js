@@ -2,43 +2,46 @@ const userModel = require('../models/users');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const appConfig = require('../../../config/appConfig');
-const mailgun = require('mailgun-js');
+const Mailgun = require('mailgun.js');
 
 const DOMAIN = appConfig.mailDomain;
-const mg = mailgun({ apiKey: appConfig.mailgunApiKey, domain: DOMAIN });
+// mailgun.js replaces the abandoned mailgun-js package; Node's built-in
+// FormData is all it needs.
+const mg = new Mailgun(FormData).client({
+    username: 'api',
+    key: appConfig.mailgunApiKey,
+});
+
+// Fire-and-forget like before: a failed email is logged, not thrown.
+function sendEmail(data) {
+    mg.messages
+        .create(DOMAIN, data)
+        .then(body => console.log(body))
+        .catch(error => console.log(error));
+}
 
 function sendVerificationEmail(email, verificationLink) {
     const data = {
-        from: 'EZ-FIT <no-reply@mail.ezfit.rocks>',
+        from: 'EZ-FIT <no-reply@ezfit.keith-tachibana.com>',
         to: email,
         subject: '[EZ-FIT] Activate your account',
         template: 'confirm_email',
         't:text': 'yes',
         'v:verification_link': verificationLink,
     };
-    mg.messages().send(data, function(error, body) {
-        console.log(body);
-        if (error) {
-            console.log(error);
-        }
-    });
+    sendEmail(data);
 }
 
 function sendResetEmail(email, resetLink) {
     const data = {
-        from: 'EZ-FIT <no-reply@mail.ezfit.rocks>',
+        from: 'EZ-FIT <no-reply@ezfit.keith-tachibana.com>',
         to: email,
         subject: '[EZ-FIT] Password reset',
         template: 'reset_email',
         't:text': 'yes',
         'v:reset_link': resetLink,
     };
-    mg.messages().send(data, function(error, body) {
-        console.log(body);
-        if (error) {
-            console.log(error);
-        }
-    });
+    sendEmail(data);
 }
 
 async function resendVerificationEmail(req, res, next) {
@@ -139,15 +142,22 @@ async function register(req, res, next) {
             });
         }
     } catch (err) {
-        if (err) {
-            if (err.name === 'MongoError' && err.code === 11000) {
-                res.json({
-                    status: 'error',
-                    message: 'This email is already registered',
-                    data: null,
-                });
-            }
+        // Always answer, so the sign-up form never hangs. (Newer MongoDB
+        // drivers name a duplicate-key error MongoServerError, not MongoError.)
+        console.log('Sign-up failed:', err.message);
+        if (err.code === 11000) {
+            return res.json({
+                status: 'error',
+                message: 'This email is already registered',
+                data: null,
+            });
         }
+        res.json({
+            status: 'error',
+            message:
+                "Couldn't create your account. Check the server window for details.",
+            data: null,
+        });
     }
 }
 
@@ -220,9 +230,9 @@ function signout(req, res, next) {
     });
 }
 
-function updatePassword(req, res, next) {
+async function updatePassword(req, res, next) {
     if (req.body.oldPassword === req.body.password) {
-        req.json({
+        return res.json({
             status: 'error',
             message:
                 'New password must not be the same as the current password',
@@ -231,48 +241,48 @@ function updatePassword(req, res, next) {
     }
     var userId = req.body.userId;
     if (userId !== null) {
-        userModel.findById(userId, async (err, userInfo) => {
-            if (err) {
-                next(err);
-            } else {
+        let userInfo;
+        try {
+            userInfo = await userModel.findById(userId);
+        } catch (err) {
+            return next(err);
+        }
+        try {
+            const match = await bcrypt.compare(
+                req.body.oldPassword,
+                userInfo.password
+            );
+            if (match) {
+                userInfo.password = req.body.password;
                 try {
-                    const match = await bcrypt.compare(
-                        req.body.oldPassword,
-                        userInfo.password
-                    );
-                    if (match) {
-                        userInfo.password = req.body.password;
-                        try {
-                            await userInfo.save();
-                            res.json({
-                                status: 'success',
-                                message: 'Successfully updated password',
-                                data: null,
-                            });
-                        } catch (err) {
-                            res.json({
-                                status: 'error',
-                                message: 'Error updating password',
-                                data: null,
-                            });
-                        }
-                    } else {
-                        res.json({
-                            status: 'error',
-                            message: "Couldn't validate old password",
-                            data: null,
-                        });
-                    }
+                    await userInfo.save();
+                    res.json({
+                        status: 'success',
+                        message: 'Successfully updated password',
+                        data: null,
+                    });
                 } catch (err) {
                     res.json({
                         status: 'error',
-                        message: "Couldn't validate old password",
+                        message: 'Error updating password',
                         data: null,
                     });
-                    next(err);
                 }
+            } else {
+                res.json({
+                    status: 'error',
+                    message: "Couldn't validate old password",
+                    data: null,
+                });
             }
-        });
+        } catch (err) {
+            res.json({
+                status: 'error',
+                message: "Couldn't validate old password",
+                data: null,
+            });
+            console.log(err.message);
+        }
     }
 }
 
