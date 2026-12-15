@@ -48,6 +48,6 @@
     "allowScripts": {
         "core-js-pure@3.12.1": true,
         "ejs@2.7.4": true,
-        "core-js@2.6.12": true
+        "core-js@3.12.1": true
     }
 }
