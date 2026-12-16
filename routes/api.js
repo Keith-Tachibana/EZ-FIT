@@ -21,6 +21,9 @@ router.post('/updatepersonalinfo', [
     // check if is an email
     check('email').isEmail().withMessage('Invalid email.'),
 ], (req, res, next) => {
+    // Keep the address as typed for display; `email` is normalized for lookups.
+    req.body.displayEmail =
+        typeof req.body.email === 'string' ? req.body.email.trim() : '';
     req.body.email = validator.normalizeEmail(req.body.email);
     const errors = validationResult(req);
     if (!errors.isEmpty()) {

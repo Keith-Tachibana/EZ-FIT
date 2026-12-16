@@ -38,7 +38,7 @@ async function getPersonalInfo(req, res, next) {
                 data: {
                     firstName: userInfo.contact.firstName,
                     lastName: userInfo.contact.lastName,
-                    email: userInfo.email,
+                    email: userInfo.displayEmail || userInfo.email,
                     phone: userInfo.contact.phone,
                     street: userInfo.contact.address.street,
                     city: userInfo.contact.address.city,
@@ -61,36 +61,46 @@ async function getPersonalInfo(req, res, next) {
 }
 
 async function updatePersonalInfo(req, res, next) {
-    await userModel.updateOne(
-        {
-            _id: req.body.userId,
-        },
-        {
-            $set: {
-                'contact.firstName': req.body.firstName,
-                'contact.lastName': req.body.lastName,
-                email: req.body.email,
-                'contact.address.phone': req.body.phone,
-                'contact.address.street': req.body.street,
-                'contact.address.city': req.body.city,
-                'contact.address.state': req.body.state,
-                'contact.address.postal': req.body.postal,
-                'contact.address.country': req.body.country,
-                'contact.additionalInfo': req.body.additionalInfo,
+    try {
+        await userModel.updateOne(
+            {
+                _id: req.body.userId,
             },
-        },
-        err => {
-            if (err) {
-                next(err);
-            } else {
-                res.json({
-                    status: 'success',
-                    message: 'Successfully updated personal information',
-                    data: null,
-                });
+            {
+                $set: {
+                    'contact.firstName': req.body.firstName,
+                    'contact.lastName': req.body.lastName,
+                    email: req.body.email,
+                    displayEmail: req.body.displayEmail,
+                    'contact.phone': req.body.phone,
+                    'contact.address.street': req.body.street,
+                    'contact.address.city': req.body.city,
+                    'contact.address.state': req.body.state,
+                    'contact.address.postal': req.body.postal,
+                    'contact.address.country': req.body.country,
+                    'contact.additionalInfo': req.body.additionalInfo,
+                },
             }
+        );
+        res.json({
+            status: 'success',
+            message: 'Successfully updated personal information',
+            data: null,
+        });
+    } catch (err) {
+        if (err.code === 11000) {
+            return res.status(422).json({
+                status: 'error',
+                errors: [
+                    {
+                        param: 'email',
+                        msg: 'This email is already registered',
+                    },
+                ],
+            });
         }
-    );
+        next(err);
+    }
 }
 
 async function getBodyStatus(req, res, next) {

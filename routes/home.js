@@ -22,6 +22,9 @@ router.post('/register', [
     // check if password is at least 8 characters
     check('password').isLength({ min: 8 }).withMessage('Password must be 8 chars long.'),
 ], (req, res, next) => {
+    // Keep the address as typed for display; `email` is normalized for lookups.
+    req.body.displayEmail =
+        typeof req.body.email === 'string' ? req.body.email.trim() : '';
     req.body.email = validator.normalizeEmail(req.body.email);
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
@@ -69,4 +72,4 @@ router.post('/resendverificationemail', (req, res, next) => {
     userController.resendVerificationEmail(req, res, next);
 });
 
-module.exports = router;
+module.exports = router;

@@ -104,6 +104,7 @@ async function register(req, res, next) {
                 lastName: req.body.lastName,
             },
             email: req.body.email,
+            displayEmail: req.body.displayEmail,
             password: req.body.password,
             authToken: {},
             bodyStatus: {},

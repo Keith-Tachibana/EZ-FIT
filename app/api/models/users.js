@@ -106,6 +106,13 @@ var userSchema = new Schema({
             'Invalid email.',
         ],
     },
+    // The address exactly as the user typed it (e.g. Keith.Tachibana@gmail.com).
+    // `email` holds the normalized form used for sign-in and uniqueness.
+    displayEmail: {
+        type: String,
+        trim: true,
+        maxlength: 320,
+    },
     password: {
         type: String,
         trim: true,
