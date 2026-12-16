@@ -39,7 +39,8 @@ async function getPersonalInfo(req, res, next) {
                     firstName: userInfo.contact.firstName,
                     lastName: userInfo.contact.lastName,
                     email: userInfo.displayEmail || userInfo.email,
-                    phone: userInfo.contact.phone,
+                    // the profile form's field is named phoneNumber
+                    phoneNumber: userInfo.contact.phone || '',
                     street: userInfo.contact.address.street,
                     city: userInfo.contact.address.city,
                     state: userInfo.contact.address.state,
@@ -72,7 +73,7 @@ async function updatePersonalInfo(req, res, next) {
                     'contact.lastName': req.body.lastName,
                     email: req.body.email,
                     displayEmail: req.body.displayEmail,
-                    'contact.phone': req.body.phone,
+                    'contact.phone': req.body.phoneNumber,
                     'contact.address.street': req.body.street,
                     'contact.address.city': req.body.city,
                     'contact.address.state': req.body.state,
