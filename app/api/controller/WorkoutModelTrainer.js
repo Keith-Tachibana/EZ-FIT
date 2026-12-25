@@ -20,13 +20,12 @@ function logRecursive(object) {
         }
     }
 } */
+// Users with no tracker connected get the lightest workouts, since their age,
+// BMI and body fat are unknown.
+const STARTER_CLUSTER = 3;
+
 // Body fat %, age and BMI for the workout model, from the Google Health API.
-async function getModelInputs(req) {
-    const userInfo = await userModel.findById(req.body.userId);
-    const token = await googleHealth.getAccessToken(userInfo);
-    if (!token) {
-        throw new Error("Couldn't refresh Google Health token");
-    }
+async function getModelInputs(token) {
     const [fat, age, bmi] = await Promise.all([
         healthData.getLatestBodyFat(token),
         healthData.getAge(token),
@@ -39,10 +38,10 @@ async function getModelInputs(req) {
     };
 }
 
-async function getWorkoutClusterFromModel(req) {
+async function getWorkoutClusterFromModel(token) {
     //Get bmi, age and fat for prediction first
     try {
-        const { bmi, age, fat } = await getModelInputs(req);
+        const { bmi, age, fat } = await getModelInputs(token);
         const resp = await axios.get(appConfig.modelUrl, {
             params: { fat, age, bmi },
         });
@@ -213,12 +212,19 @@ async function getWorkout(userInfo, workoutCluster) {
 }
 async function getPrediction(req, res, next) {
     try {
-        const workoutCluster = await getWorkoutClusterFromModel(req);
         const userId = req.body.userId;
         if (userId !== null) {
             const userInfo = await userModel.findById(userId);
             if (userInfo) {
-                const workoutExpiry = userInfo.workout.workoutExpiry < moment();
+                const token = await googleHealth.getAccessToken(userInfo);
+                const isStarter = !token;
+                const workoutCluster = isStarter
+                    ? STARTER_CLUSTER
+                    : await getWorkoutClusterFromModel(token);
+                // Replace a starter plan as soon as a tracker is connected
+                const workoutExpiry =
+                    userInfo.workout.workoutExpiry < moment() ||
+                    (userInfo.workout.isStarter && !isStarter);
                 console.log('Workout Expiry result', workoutExpiry);
                 if (workoutExpiry) {
                     const workoutPlan = await getWorkout(
@@ -238,6 +244,7 @@ async function getPrediction(req, res, next) {
                                 workout: {
                                     workoutPlan: workoutPlan,
                                     workoutExpiry: moment().endOf('week'),
+                                    isStarter,
                                 },
                             },
                         }

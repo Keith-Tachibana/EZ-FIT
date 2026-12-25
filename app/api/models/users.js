@@ -177,6 +177,11 @@ var userSchema = new Schema({
             default: 0,
         },
         workoutPlan: {},
+        // true when the plan was made without the user's health data
+        isStarter: {
+            type: Boolean,
+            default: false,
+        },
     },
 });
 

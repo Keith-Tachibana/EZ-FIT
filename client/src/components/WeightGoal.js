@@ -38,6 +38,9 @@ export default function WeightGoal(props) {
 
     if (props.loading) {
         return (<CircularProgress style={{ alignSelf: 'center' }} />);
+    } else if (props.goal && !props.current) {
+        // Goal set, but no weigh-in to measure progress against
+        return <Title>{`Weight Goal: ${props.goal} lb`}</Title>
     } else if (!props.goalType || !props.start || !props.current || !props.goal) {
         return <Title>No Weight Goal Set</Title>
     } else {

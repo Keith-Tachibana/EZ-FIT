@@ -77,6 +77,8 @@ export default function DashboardContent(props) {
     const [connectionStatus, setConnectionStatus] = useState(true);
     const [completed, setCompleted] = useState(0);
     const [syncError, setSyncError] = useState(false);
+    // Without a connected tracker the dashboard stays visible and usable.
+    const blurOnError = connectionStatus && syncError && classes.blur;
     const [syncMessage, setSyncMessage] = useState('Retrieving data');
     const [loading, setLoading] = useState({
         steps: true,
@@ -231,9 +233,9 @@ export default function DashboardContent(props) {
                     </Button>
                 </div>
             ),
-            placement: 'auto',
+            placement: 'bottom',
             disableBeacon: true,
-            disableOverlayClose: true,
+            disableOverlay: true,
         },
     ]);
 
@@ -596,6 +598,39 @@ export default function DashboardContent(props) {
         getWorkoutRoutine();
     }
 
+    // The user's own goals are stored by EZ-FIT, so they need no tracker.
+    async function getGoals() {
+        try {
+            const res = await axios.get('/api/getgoals', { headers });
+            if (res.data.status === 'success') {
+                const goals = res.data.data;
+                setCalories({ current: 0, goal: goals.caloriesOut });
+                setSteps({ current: 0, goal: goals.steps });
+                setDistance({ current: 0, goal: goals.distance });
+                setFloors({ current: 0, goal: goals.floors });
+                setActiveMinutes({ current: 0, goal: goals.activeMinutes });
+                setWeight({
+                    goalType: goals.weight.goalType,
+                    start: goals.weight.startWeight,
+                    goal: goals.weight.weight,
+                });
+            }
+        } catch (err) {
+            console.log(err.message);
+        }
+    }
+
+    // No tracker connected: show what EZ-FIT knows, and empty charts instead
+    // of placeholder readings.
+    async function getUnconnectedData() {
+        const noReadings = [{ dateTime: '' }]; // [] would label the axis "auto"
+        setCaloriesBurnedData(noReadings);
+        setHeartRateData(noReadings);
+        setWeightData(noReadings);
+        setCurrentBMI(null);
+        await Promise.all([getGoals(), getWorkoutRoutine()]);
+    }
+
     const handleSync = () => {
         getAllData();
     };
@@ -606,6 +641,8 @@ export default function DashboardContent(props) {
             if (status) {
                 getAllData();
             } else {
+                // undefined means the check itself failed
+                if (status === false) await getUnconnectedData();
                 setCompleted(100);
                 setLoading({
                     steps: false,
@@ -655,14 +692,8 @@ export default function DashboardContent(props) {
                 run={!connectionStatus}
                 disableScrolling={true}
                 styles={{
-                    buttonClose: {
-                        display: 'none',
-                    },
                     tooltipFooter: {
                         display: 'none',
-                    },
-                    overlay: {
-                        'pointer-events': 'none',
                     },
                 }}
             />
@@ -706,7 +737,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             minHeightPaper
                         )}
                     >
@@ -721,7 +752,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={8} lg={9}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -737,7 +768,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={4} lg={3}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -754,7 +785,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={6} lg={6}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -770,7 +801,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={3} lg={3}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -789,7 +820,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={3} lg={3}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -804,7 +835,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={6} lg={6}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -819,7 +850,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={6} lg={6}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -834,7 +865,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={3} lg={3}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -851,7 +882,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={3} lg={3}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -868,7 +899,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={3} lg={3}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >
@@ -885,7 +916,7 @@ export default function DashboardContent(props) {
                 <Grid item xs={12} md={3} lg={3}>
                     <Paper
                         className={clsx(
-                            (!connectionStatus || syncError) && classes.blur,
+                            blurOnError,
                             fixedHeightPaper
                         )}
                     >

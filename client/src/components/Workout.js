@@ -83,7 +83,10 @@ export default function Workout(props) {
             </CardContent>
             <CardActions
                 style={{
-                    visibility: props.name === 'Rest day' ? 'hidden' : '',
+                    visibility:
+                        props.exercises && props.exercises.length
+                            ? ''
+                            : 'hidden',
                 }}
             >
                 <Button size="small" onClick={handleClickOpen}>
