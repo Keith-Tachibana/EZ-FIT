@@ -19,6 +19,9 @@ const googleHealthApiBase =
     process.env.GOOGLE_HEALTH_API_BASE || 'https://health.googleapis.com/v4';
 const modelUrl =
     process.env.MODEL_URL || 'https://ezfit.keith-tachibana.com/model';
+// Public address used in email links, e.g. https://ezfit.keith-tachibana.com.
+// Optional: when empty, it's worked out from the request.
+const appUrl = (process.env.APP_URL || '').replace(/\/+$/, '');
 const mailDomain = process.env.MAIL_DOMAIN || 'ezfit.keith-tachibana.com';
 const mailgunApiKey = process.env.MAILGUN_API_KEY || 'ENTER_MAILGUN_KEY_HERE';
 
@@ -32,6 +35,7 @@ module.exports = {
     googleRedirectUri,
     googleHealthApiBase,
     modelUrl,
+    appUrl,
     mailDomain,
     mailgunApiKey,
 };

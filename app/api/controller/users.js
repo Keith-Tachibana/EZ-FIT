@@ -12,6 +12,21 @@ const mg = new Mailgun(FormData).client({
     key: appConfig.mailgunApiKey,
 });
 
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+// Where the links in emails point. APP_URL wins when set. On a local machine
+// it's the address the browser used, port included: the React dev server
+// (port 3000) passes its own along in X-Forwarded-Host.
+function getBaseUrl(req) {
+    if (appConfig.appUrl) return appConfig.appUrl;
+    const host = req.get('host') || '';
+    if (LOCAL_HOST.test(host)) {
+        const forwarded = req.get('x-forwarded-host') || '';
+        return 'http://' + (LOCAL_HOST.test(forwarded) ? forwarded : host);
+    }
+    return 'https://' + req.hostname;
+}
+
 // Fire-and-forget like before: a failed email is logged, not thrown.
 function sendEmail(data) {
     mg.messages
@@ -74,8 +89,7 @@ async function resendVerificationEmail(req, res, next) {
             { expiresIn: 86400 } // 24 hour expiration
         );
         const verificationLink =
-            'https://' +
-            req.hostname +
+            getBaseUrl(req) +
             '/verify?id=' +
             userInfo._id +
             '&token=' +
@@ -122,8 +136,7 @@ async function register(req, res, next) {
                 { expiresIn: 86400 } // 24 hour expiration
             );
             const verificationLink =
-                'https://' +
-                req.hostname +
+                getBaseUrl(req) +
                 '/verify?id=' +
                 userInfo._id +
                 '&token=' +
@@ -307,8 +320,7 @@ async function forgetPassword(req, res, next) {
             { expiresIn: 86400 } // 24 hour expiration
         );
         const resetLink =
-            'https://' +
-            req.hostname +
+            getBaseUrl(req) +
             '/resetpassword?id=' +
             userInfo._id +
             '&token=' +
@@ -317,7 +329,7 @@ async function forgetPassword(req, res, next) {
         res.json({
             status: 'success',
             message: 'Reset email sent if account exists.',
-            data: resetLink,
+            data: null,
         });
     } catch (err) {
         next(err);
